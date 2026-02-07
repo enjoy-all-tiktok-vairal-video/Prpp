@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unlock Video</title>
+
+<!-- Monetag SDK -->
+<script src='//libtl.com/sdk.js' data-zone='10480960' data-sdk='show_10480960'></script>
+
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#000;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#fff;
+}
+.card{
+  width:90%;
+  max-width:400px;
+  background:#111;
+  border-radius:12px;
+  overflow:hidden;
+}
+.thumb{position:relative}
+.thumb img{width:100%;display:block}
+.play{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  background:rgba(0,0,0,.6);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.play:before{
+  content:"";
+  margin-left:5px;
+  border-style:solid;
+  border-width:14px 0 14px 24px;
+  border-color:transparent transparent transparent #fff;
+}
+.content{padding:15px;text-align:center}
+button{
+  width:100%;
+  padding:14px;
+  font-size:16px;
+  font-weight:bold;
+  border:none;
+  border-radius:8px;
+  background:#e50914;
+  color:#fff;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="thumb">
+    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhBCrr50fO_y_caZECqOQeKfoxSYh-66gmbekexkoVqVhcuA_cApNZu5NGYzC1C2-1zMohxPPG2wTuG2d0CBsB3m1WjLovq63QtLKlJl2EQsBClRf1ufe8RzQJsU-b19hoiPeVPY3vAOXiqEztZPqaSudHUQXwVujzE7cQgugCx_Bzf_kT2KfhS5lY_sL8/s1024/poster.jpg">
+    <div class="play"></div>
+  </div>
+  <div class="content">
+    <button id="btn">Watch ad to unlock (3)</button>
+  </div>
+</div>
+
+<script>
+/* ===== CONFIG ===== */
+const finalLink = "https://t.me/Enjoyallvideo_bot?start=c3d5601f";
+const MAX_ADS = 3;
+const RESET_TIME = 15 * 60 * 1000; // 15 minutes
+
+/* ===== PAGE-WISE STORAGE KEY ===== */
+const pageKey = "adsData_" + window.location.pathname;
+
+/* ===== LOAD DATA ===== */
+let adsData = JSON.parse(localStorage.getItem(pageKey));
+
+if (!adsData || Date.now() - adsData.time > RESET_TIME) {
+  adsData = {
+    adsLeft: MAX_ADS,
+    time: Date.now()
+  };
+  localStorage.setItem(pageKey, JSON.stringify(adsData));
+}
+
+const btn = document.getElementById("btn");
+
+/* ===== UI UPDATE ===== */
+function updateBtn(){
+  if (adsData.adsLeft > 0) {
+    btn.innerText = "Watch ad to unlock (" + adsData.adsLeft + ")";
+  } else {
+    btn.innerText = "▶ Video Play";
+  }
+}
+
+/* ===== CLICK ACTION ===== */
+btn.onclick = () => {
+  if (adsData.adsLeft > 0) {
+    show_10480960().then(() => {
+      adsData.adsLeft--;
+      localStorage.setItem(pageKey, JSON.stringify(adsData));
+      updateBtn();
+    }).catch(() => {
+      alert("Ad not available, try again later.");
+    });
+  } else {
+    window.location.href = finalLink;
+  }
+};
+
+updateBtn();
+</script>
+
+</body>
+</html>
